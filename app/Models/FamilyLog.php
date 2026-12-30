@@ -9,7 +9,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class FamilyLog extends Model
 {
     protected $table = 'logs_family';
+
     public const UPDATED_AT = null;
+
+    protected $casts = [
+        'member_ids' => 'array',
+        'occurred_at' => 'datetime',
+        'deadline_at' => 'datetime',
+        'created_at' => 'datetime',
+    ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (): void {
+            throw new \LogicException('Family logs are append-only and cannot be updated.');
+        });
+
+        static::deleting(function (): void {
+            throw new \LogicException('Family logs are append-only and cannot be deleted.');
+        });
+    }
 
     public function shelter(): BelongsTo
     {
