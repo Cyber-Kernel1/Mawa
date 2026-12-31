@@ -2,19 +2,56 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use HasFactory, Notifiable;
 
     protected $table = 'users';
-    protected $hidden = ['password', 'remember_token', 'activation_token_hash'];
-    protected $casts = ['password' => 'hashed', 'activation_expires_at' => 'datetime'];
+
+    protected $fillable = [
+        'shelter_id',
+        'organization_id',
+        'role',
+        'name',
+        'email',
+        'password',
+        'status',
+        'activation_token_hash',
+        'activation_expires_at',
+        'last_seen_at',
+        'absences',
+        'shifts',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'activation_token_hash',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'role' => UserRole::class,
+            'status' => UserStatus::class,
+            'password' => 'hashed',
+            'activation_expires_at' => 'datetime',
+            'last_seen_at' => 'datetime',
+            'absences' => 'array',
+            'shifts' => 'array',
+        ];
+    }
+
+    /* ---------- Belongs To ---------- */
 
     public function shelter(): BelongsTo
     {
@@ -25,6 +62,8 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Organization::class, 'organization_id');
     }
+
+    /* ---------- Has Many / Has One ---------- */
 
     public function consentedFamilies(): HasMany
     {
