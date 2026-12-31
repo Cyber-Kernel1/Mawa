@@ -2,22 +2,22 @@
 
 namespace Database\Factories;
 
-use App\Enums\TeamType;
-use App\Models\Shelter;
-use App\Models\User;
+use App\Enums\Region;
+use App\Enums\ShelterStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class ShelterTeamFactory extends Factory
+class ShelterFactory extends Factory
 {
     public function definition(): array
     {
         return [
-            'shelter_id' => Shelter::factory(),
-            'leader_user_id' => User::factory(),
-            'name' => fake()->randomElement(['فريق الحماية', 'فريق النظافة', 'فريق الأنشطة']),
-            'type' => fake()->randomElement(TeamType::cases()),
-            'members_count' => fake()->numberBetween(2, 3),
-            'contact_phone' => fake()->numerify('05########'),
+            'name' => 'مركز ' . fake()->city(),
+            'region' => fake()->randomElement(Region::cases()),
+            'capacity' => fake()->numberBetween(50, 300),
+            'services' => fake()->randomElements(['water', 'electricity', 'clinic', 'kitchen', 'bathrooms'], 3),
+            'phone_contact' => fake()->numerify('05########'),
+            'status' => ShelterStatus::Active,
+            'occupancy_confirmed_at' => now(),
         ];
     }
 }
